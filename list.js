@@ -8,6 +8,32 @@ const btnAddCustomer =
 
 let customers = [];
 
+function isBirthdayToday(dateOfBirth) {
+
+    if (!dateOfBirth) {
+        return false;
+    }
+
+    let date;
+
+    if (dateOfBirth.toDate) {
+        date = dateOfBirth.toDate();
+    } else {
+        date = new Date(dateOfBirth);
+    }
+
+    if (Number.isNaN(date.getTime())) {
+        return false;
+    }
+
+    const today = new Date();
+
+    return (
+        date.getDate() === today.getDate() &&
+        date.getMonth() === today.getMonth()
+    );
+}
+
 async function loadCustomers() {
 
     customersList.innerHTML = `
@@ -102,7 +128,15 @@ function renderCustomers(data) {
         const name = document.createElement("span");
 
         name.className = "list-item-main-value";
-        name.textContent = customer.name || "Sem nome";
+
+        const birthday = isBirthdayToday(customer.dateOfBirth);
+        if (birthday) {
+            item.classList.add("birthday");
+        }
+
+        name.textContent =
+            (customer.name || "Sem nome") +
+            (`${birthday ? " 🎊🥳🎂🎊" : ""}`);  
 
         const actions = document.createElement("div");
 
