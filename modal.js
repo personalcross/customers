@@ -16,8 +16,14 @@ const customerDocumentId =
 const customerName =
     document.getElementById("customer-name");
 
+const customerGender =
+    document.getElementById("customer-gender");
+
 const customerDateOfBirth =
     document.getElementById("customer-date-of-birth");
+
+const customerLevel =
+    document.getElementById("customer-level");
 
 const customerActive = 
     document.getElementById("customer-active");
@@ -53,14 +59,41 @@ function formatDateForInput(value) {
     return `${year}-${month}-${day}`;
 }
 
+function setCustomerForm(state) {
+
+    customerName.disabled = state;
+    customerGender.disabled = state;
+    customerDateOfBirth.disabled = state;
+    customerLevel.disabled = state;
+    customerActive.disabled = state;
+
+    const genderInstance =
+        M.FormSelect.getInstance(customerGender);
+
+    const levelInstance =
+        M.FormSelect.getInstance(customerLevel);
+
+    if (genderInstance) {
+        genderInstance.destroy();
+    }
+
+    if (levelInstance) {
+        levelInstance.destroy();
+    }
+
+    M.FormSelect.init(customerGender);
+    M.FormSelect.init(customerLevel);
+
+}
+
 function openCustomerModal(customer = null, mode = "add") {
     modalMode = mode;
 
     customerForm.reset();
 
     customerDocumentId.value = "";
-    customerName.disabled = false;
-    customerDateOfBirth.disabled = false;
+
+    setCustomerForm(false);    
 
     if (mode === "add") {
         customerTitle.textContent = "Adicionar cliente";
@@ -70,20 +103,9 @@ function openCustomerModal(customer = null, mode = "add") {
         btnCloseCustomer.style.display = "none";
 
         customerName.value = "";
+        customerGender.value = "";
         customerDateOfBirth.value = "";
-    }
-
-    if (mode === "view") {
-        customerTitle.textContent = "Visualizar cliente";
-
-        btnCancelCustomer.style.display = "none";
-        btnSaveCustomer.style.display = "none";
-        btnCloseCustomer.style.display = "inline-block";
-
-        fillCustomerForm(customer);
-
-        customerName.disabled = true;
-        customerDateOfBirth.disabled = true;
+        customerLevel.value = "";
     }
 
     if (mode === "edit") {
@@ -94,6 +116,18 @@ function openCustomerModal(customer = null, mode = "add") {
         btnCloseCustomer.style.display = "none";
 
         fillCustomerForm(customer);
+
+    }
+
+    if (mode === "view") {
+        customerTitle.textContent = "Visualizar cliente";
+
+        btnCancelCustomer.style.display = "none";
+        btnSaveCustomer.style.display = "none";
+        btnCloseCustomer.style.display = "inline-block";
+
+        fillCustomerForm(customer);
+        setCustomerForm(true);
     }
 
     M.updateTextFields();
@@ -103,11 +137,14 @@ function openCustomerModal(customer = null, mode = "add") {
 function fillCustomerForm(customer) {
     customerDocumentId.value = customer.documentId || "";
     customerName.value = customer.name || "";
+    customerGender.value = customer.gender || "";
 
     if (customer.dateOfBirth) {
         customerDateOfBirth.value =
             formatDateForInput(customer.dateOfBirth);
     }
+
+    customerLevel.value = customer.level || "";
 }
 
 async function getNextCustomerId() {
@@ -196,7 +233,9 @@ customerForm.addEventListener("submit", async (event) => {
     }
 
     const name = customerName.value.trim();
+    const gender = customerGender.value;
     const dateOfBirth = customerDateOfBirth.value;
+    const level = customerLevel.value
     const active = customerActive.checked;
 
     if (!name || !dateOfBirth) {
@@ -212,9 +251,11 @@ customerForm.addEventListener("submit", async (event) => {
 
         const data = {
             name,
+            gender,
             dateOfBirth: firebase.firestore.Timestamp.fromDate(
                 new Date(`${dateOfBirth}T12:00:00`)
             ),
+            level,
             active
         };
 

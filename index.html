@@ -112,11 +112,33 @@
                     </div>
 
                     <div class="input-field">
+                        <select id="customer-gender" required>
+                            <option value="" disabled selected>Selecione o sexo</option>
+                            <option value="female">Femino</option>
+                            <option value="male">Masculino</option>
+                        </select>
+                        <label>Sexo</label>
+                    </div>
+
+                    <div class="input-field">
                         <label for="customer-date-of-birth">
-                            Data de nascimento
+                            Data de Nascimento
                         </label>
 
                         <input type="date" id="customer-date-of-birth" placeholder="" required>
+                    </div>
+
+                    <div class="input-field">
+                        <select id="customer-level" required>
+                            <option value="" disabled selected>Selecione o nível</option>
+                            <option value="beginner">Iniciante</option>
+                            <option value="intermediate">Intermediário</option>
+                            <option value="advanced">Avançado</option>
+                            <option value="veteran">Veterano</option>
+                        </select>
+                        <label for="customer-level">
+                            Nível de Treino
+                        </label>
                     </div>
 
                     <div class="switch customer-status">
